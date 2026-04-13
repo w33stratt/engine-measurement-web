@@ -1,0 +1,24 @@
+<!-- Start of Header Bar -->
+<app-headerbar 
+    [title]="'Not Found Page'" 
+    [subTitle]="'PMO Corporate'" 
+    class="fixed w-full mb-16" 
+    bgcolor="bg-white dark:bg-dbx-blue-800 transition-all duration-300" 
+    title-color="text-black dark:text-white" 
+    subtitle-color="text-black dark:text-dbx-neutral-400"
+  >
+</app-headerbar>
+<!-- End of Header Bar -->
+
+<div class="grid grid-rows-6 h-screen mt-6 bg-white">
+    <div class="flex row-start-1 row-end-5 justify-center items-center">
+        <img src="/assets/images/404image.jpg" class="flex h-full w-auto max-sm:h-auto">
+    </div>
+    <div class="flex flex-col row-start-5 row-end-6 justify-center items-center">
+      <span class="text-center font-jakarta text-dbx-blue-500 text-6xl max-sm:text-5xl font-extrabold mt-6">We are sorry</span>
+      <span class="text-center font-jakarta text-dbx-blue-600 text-3xl font-bold mt-12 max-sm:mt-8 rounded">404: Page not found</span>
+        <span class="text-center font-jakarta text-dbx-blue-800 text-xl mt-6">Seems like you're lost, the page you requested couldn't be found</span>
+        <span class="text-center font-jakarta text-dbx-blue-800 text-xl mt-2">Please go back to your home page</span>
+        
+    </div>
+  </div>

@@ -1,0 +1,17 @@
+version: "3.6"
+services:
+  engine_measurement_web:
+    image: innovation/engine_measurement_web:v1.0.0
+    container_name: engine-measurement-web
+    restart: always
+    networks:
+      - enginestandnet
+    ports:
+      - "3006:80"
+    environment:
+      APPLICATION_PORT: 3006
+      NODE_ENV: prod
+networks:
+  enginestandnet:
+    name: engine-measure-project-network
+    driver: bridge

@@ -1,0 +1,45 @@
+<div class="bg-white h-full rounded-lg border border-dbx-neutral-500 shadow-lg">
+  <div
+    class="flex flex-row p-4 justify-between border-b-[1px] border-dbx-neutral-500 items-center mb-2"
+  >
+    <div class="flex text-center items-center text-bases font-jakarta">
+      #{{ index + 1 }}. {{ isEditMode ? "Edit Mode" : "Preview" }} of
+      {{ formGroup.controls.inputType.value | uppercase }}
+    </div>
+    <ng-content></ng-content>
+  </div>
+
+  <!-- Preview Form -->
+  <form class="h-auto px-6 pb-10 pt-4" [formGroup]="formGroup">
+    <div class="flex flex-col justify-between gap-3">
+      <div class="flex flex-col gap-4">
+        <app-input
+          [style]="'text-transform:uppercase'"
+          inputType="text"
+          label="Label"
+          placeholder="Form Label"
+          [control]="formGroup.controls.label"
+        ></app-input>
+      </div>
+
+      <div class="flex flex-row mt-2 gap-4">
+        <div class="w-full">
+          <app-input
+            inputType="text"
+            label="Min. Number"
+            placeholder="Min Number"
+            [control]="formGroup.controls.properties.controls.min"
+          ></app-input>
+        </div>
+        <div class="w-full">
+          <app-input
+            inputType="text"
+            label="Max. Number"
+            placeholder="Max. Number"
+            [control]="formGroup.controls.properties.controls.max"
+          ></app-input>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,25 @@
+<div
+  class="flex flex-row font-semibold font-jakarta transition-all duration-300 ease h-20 w-72"
+    [ngClass]="' bg-slate-300 text-'+textColor +' rounded-'+ bgRound +' '+ bgCostumStyle">
+    <!-- personnel member data -->
+    <div class="flex justify-center items-center">
+        <img class="flex" alt="A"
+            [ngClass]="'w-20 h-20 mr-4' +' rounded-'+picRound+' '+picCostumStyle"
+            [src]="
+                'https://talentlead.gmf-aeroasia.co.id/images/avatar/' +
+                personnelNumber! +
+                '.jpg'" />
+    </div>
+    <div class="flex justify-center items-start flex-col pr-4">
+        <span class="flex items-center "
+            [ngClass]="textStyle+' '+textCostumStyle"> 
+            <!-- {{personnelName}}</span> -->
+            {{personnelName!.length>18? (personnelName | slice:0:18)+'..' : personnelName}}</span>
+        <span class="flex items-center "
+            [ngClass]="textStyle+' '+textCostumStyle"> 
+            {{personnelNumber!}}</span>
+    </div>
+    <!-- content for chip example add close button -->
+    <ng-content>
+    </ng-content>
+</div>

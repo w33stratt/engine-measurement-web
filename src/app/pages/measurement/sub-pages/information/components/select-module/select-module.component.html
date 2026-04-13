@@ -1,0 +1,11 @@
+<div class="toggle flex flex-col p-2 items-center justify-center">
+  <div class="py-1 px-2 w-full rounded-sm" *ngFor="let module of modules">
+      <button class=" flex flex-row justify-between items-center px-4 py-2 border-2 border-dbx-neutral-500 rounded-md w-full" [ngClass]="module.code == activeModule?.code ? 'selected' : ''" type="button" (click)="onSelect(module)">
+      <span class="font-jakarta text-sm ">{{ module.code }}</span>
+      <div class="flex flex-row gap-3 items-center">
+          <span class="font-jakarta text-sm text-dbx-green-500">50%</span>
+          <hero-icon name="chevron-right" class="text-dbx-darkblue-200 h-4 w-4"></hero-icon>
+      </div>
+      </button>
+  </div>
+</div>

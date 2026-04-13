@@ -1,0 +1,23 @@
+<div class="block rounded-md shadow-md bg-dbx-neutral-50 mb-3">
+  <div class="z-[20] flex flex-row justify-between font-bold p-3 rounded-t-md" [ngClass]="getColor()">
+    <div class="flex p-0">
+      <hero-icon *ngIf="titleIcon" class="h-6 w-6 mr-1" [name]="titleIcon"></hero-icon>
+      <span>
+        {{ title }}
+      </span>
+    </div>
+    <app-button 
+      *ngIf="buttonOption"
+      [outline]="true" 
+      [icon]= "buttonOption.icon" 
+      [round]="buttonOption.round"
+      data-bs-toggle="modal" 
+      [attr.data-bs-target]="buttonOption.targetModal"
+      (click)="actionButton()"
+      >{{buttonOption.titleButton}}
+    </app-button>
+  </div>
+  <div class="px-6 pt-3 pb-4">
+    <ng-content ></ng-content>
+  </div>
+</div>

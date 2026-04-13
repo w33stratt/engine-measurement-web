@@ -1,0 +1,69 @@
+
+<div class="flex flex-col z-0 border border-dbx-neutral-600 rounded overflow-x-hidden">
+    <div class="border-b border-dbx-neutral-600 p-2 flex flex-row items-center justify-between">
+      <div class="grid w-full grid-cols-5 justify-start divide-x-2 divide-dbx-neutral-300 gap-2 items-center">
+  
+        <!-- Grid 1 -->
+        <!-- <div class="px-2 flex flex-col justify-start space-y-1 col-span-2">
+          <span class="font-jakarta text-xs text-dbx-neutral-700">Search</span>
+          <input
+            [(ngModel)]="this.globalSearch"
+            (keydown.enter)="this.onGlobalSearchEnter($event.target)"
+            type="text"
+            class="form-control block w-full px-3 py-1.5 text-base placeholder:text-dbx-neutral-600 placeholder:text-sm font-normal text-gray-700  bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+            id="exampleFormControlInput1"
+            placeholder="Search..."
+          />
+        </div> -->
+        <!-- Grid 1 -->
+  
+        <!-- Grid 2 -->
+        <!-- <div class="px-2 col-start-1 col-end-2 flex flex-col justify-start space-y-1">
+          <span class="font-jakarta text-xs text-dbx-neutral-700">Grouping</span>
+          <app-select [selection-list]="this.getFieldForSelection()" (selectedChange)="this.onGroup($event)" selection-class="h-9 w-56  " placeholder="Data group"></app-select>
+        </div> -->
+        <!-- Grid 2 -->
+
+        <!-- Grid 4 -->
+        <!-- <div class="h-full col-start-2 col-end-3 p-2 flex flex-col justify-start space-y-2 col-span-2">
+          <span class="font-jakarta text-xs text-dbx-neutral-700">Filter</span>
+          <div class="flex flex-row space-x-1 space-y-1 flex-wrap grow mt-2"> -->
+            <!-- Filter added here -->
+            <!-- There is no active filter
+          </div>
+        </div> -->
+        <!-- Grid 4 -->
+        <div class="px-2 col-start-4 col-end-6 flex flex-row justify-end space-x-2 ">
+          <app-button color="primary" round="medium" size="medium" icon="cog" (click)="this.isSettingShow = !this.isSettingShow">Setting</app-button>
+          <app-button color="warning" round="medium" size="medium" icon="document-download" (click)="onDownloadPdf()">Export to PDF</app-button>
+          <app-button color="success" round="medium" size="medium" icon="cloud-download" (click)="onDownloadClick()">Export to Excel</app-button>
+        </div>
+      </div>
+  
+    </div>
+  
+    <!-- Setting section -->
+    <div *ngIf="this.isSettingShow" class="grid grid-cols-4 gap-2">
+  
+      <!-- Grid 1 -->
+      <div class="flex flex-col">
+        <span class="highlight-subtitle mx-2 my-2">Active Columns</span>
+        <div class="flex flex-row grow space-x-2 items-center m-2">
+          <app-button (click)="this.onActiveColumnsSubmit()" icon="save" size="small">Save</app-button>
+          <app-button (click)="this.onResetActiveColumns()" icon="x" size="small" color="secondary">Reset</app-button>
+        </div>
+        <div class="h-auto w-full bg-dbx-neutral-200 font-jakarta overflow-auto p-2">
+          <form [formGroup]="this.formGroup" (ngSubmit)="this.onActiveColumnsSubmit()" class="flex flex-col p-2">
+            <label formArrayName="columnList" *ngFor="let column of this.columnsFormArray.controls; let i = index">
+              <input type="checkbox" [formControlName]="i">
+              {{this.columnConfig[i]?.title}}
+            </label>
+          </form>
+        </div>
+      </div>
+      <!-- Grid 1 -->
+    </div>
+    <!-- Setting section -->
+    <div #tabularGridWrapper id="tabular-grid-wrapper" class="flex-row w-auto"></div>
+  </div>
+  

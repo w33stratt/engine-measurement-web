@@ -1,0 +1,27 @@
+<app-modal
+  (modaltoClose)="resetForm()"
+  size="4xl"
+  title="Edit Engine Type"
+  idSelector="editEngineType"
+>
+  <!-- Start of Form -->
+  <app-input
+    [control]="formGroup.controls.name"
+    inputId="name"
+    id="name"
+    label="Engine Type"
+  ></app-input>
+
+  <div class="flex place-items-center justify-end mt-4">
+    <button
+      [disabled]="formGroup.controls.name.invalid"
+      (click)="submitEngineType()"
+      class="disabled:bg-dbx-neutral-600 cursor-pointer bg-dbx-green-600 hover:bg-dbx-green-500 text-white font-bold py-2 px-3 rounded-md text-center mt-5"
+      data-modal-dismiss="editEngineType"
+      data-modal-toggle="editEngineType"
+      data-modal-target="editEngineType"
+    >
+      Submit
+    </button>
+  </div>
+</app-modal>

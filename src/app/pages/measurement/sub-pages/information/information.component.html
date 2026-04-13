@@ -1,0 +1,324 @@
+<app-headerbar
+  [title]="'Engine Measurement'"
+  [subTitle]="'Information'"
+  class="fixed w-full mb-16 z-50"
+  bgcolor="bg-white dark:bg-dbx-blue-700 transition-all duration-300"
+  title-color="text-black dark:text-white"
+  subtitle-color="text-black dark:text-dbx-neutral-400"
+>
+</app-headerbar>
+
+<ng-container *ngrxLet="this.measurementForm$ | ngrxPush as _measurementForm">
+  <ng-container *ngrxLet="this.engineTypeState$ | ngrxPush as _engineType">
+    <app-container>
+      <div class="bg-dbx-neutral-50 rounded-md p-4">
+        <form [formGroup]="formGroup">
+          <div
+            class="flex flex-row h-32 gap-5 border-dbx-blue-100 rounded-md border-2 m-2 p-6 border-dashed"
+          >
+            <app-dropdown
+              class="w-[22rem]"
+              [control]="formGroup.controls.engineType"
+              label="Engine Type"
+              id="engineType"
+              title="Select Engine Type"
+              [dropdowns]="_engineType.engineTypeSelection"
+              (selectedDropdown)="selectedDropdown($event)"
+            >
+            </app-dropdown>
+            <!-- <app-radio-button
+                            [radios]="engineList"
+                            (selectedRadio)="selectedDropdown($event)">
+                        </app-radio-button> -->
+            <app-input
+              class="w-[22rem]"
+              [control]="formGroup.controls.inductionDate"
+              inputId="inductionDate"
+              id="inductionDate"
+              label="Induction Date"
+              inputType="date"
+            >
+            </app-input>
+
+            <app-input
+              class="w-96"
+              [control]="formGroup.controls.engineSerialNumber"
+              [style]="'text-transform:uppercase'"
+              inputId="engineSerialNumber"
+              id="engineSerialNumber"
+              inputType="text"
+              label="Engine Serial Number"
+              description="Enter | Engine Serial Number"
+            >
+            </app-input>
+            <div class="flex items-center justify-end w-36">
+              <app-button
+                [disableTerm]="formGroup.invalid"
+                size="large"
+                color="primary"
+                icon="search"
+                (onButtonClick)="search()"
+                >Search</app-button
+              >
+            </div>
+          </div>
+        </form>
+        <div
+          *ngIf="_measurementForm.selectedSubFeature?.modules.length > 0"
+          class="px-2 w-full"
+        >
+          <app-alert
+            *ngIf="!isUpdating"
+            title="New Measurement"
+            description="You are going to add new measurement"
+            icon="plus"
+            color="success"
+          >
+            <app-button color="success" icon="plus" (click)="submit()"
+              >submit</app-button
+            ></app-alert
+          >
+          <app-alert
+            *ngIf="isUpdating"
+            title="Update Measurement"
+            description="You are going to update measurement"
+            icon="cloud-upload"
+            color="primary"
+          >
+            <app-button color="primary" icon="plus" (click)="submit()"
+              >submit</app-button
+            ></app-alert
+          >
+        </div>
+        <div
+          *ngIf="
+            _measurementForm.selectedSubFeature?.modules.length > 0;
+            else moduleEmpty
+          "
+        >
+          <div class="p-2">
+            <span class="font-jakarta text-sm">Summary progress total</span>
+            <div
+              class="w-full mt-2 items-center border-2 border-dbx-neutral-600 border-spacing-3 bg-gray-200 rounded-full"
+            >
+              <div
+                class="bg-gradient-to-r from-dbx-blue-300 to-dbx-blue-500 rounded-full h-5 text-xs font-medium background-animate transition-all duration-1000 text-blue-100 text-center p-1 leading-none"
+                [style]="'width: ' + summaryPersentage() + '%'"
+              >
+                <!-- [ngClass]="summaryProgressTotal<30? 'from-dbx-error-300 to-dbx-error-800':summaryProgressTotal > 30 && summaryProgressTotal < 70 ? 'from-dbx-warning-300 to-dbx-warning-600':'from-dbx-blue-300 to-dbx-blue-500'" -->
+                <span class="font-jakarta text-dbx-blue-50"
+                  >{{ summaryPersentage() }}%</span
+                >
+              </div>
+            </div>
+          </div>
+          <form
+            [formGroup]="measurementFormGroup"
+            class="grid m-2 pt-2 grid-cols-6"
+          >
+            <div class="col-start-1 col-end-2 rounded-md bg-dbx-blue-50">
+              <div class="toggle flex flex-col p-2 items-center justify-center">
+                <div
+                  class="py-1 px-2 w-full rounded-sm"
+                  *ngFor="
+                    let module of _measurementForm.selectedSubFeature?.modules;
+                    let moduleIndex = index
+                  "
+                >
+                  <button
+                    class="flex flex-row justify-between items-center px-4 py-2 border-2 border-dbx-neutral-500 rounded-md w-full"
+                    [ngClass]="
+                      module.code == activeModuleForm?.controls?.code?.value
+                        ? 'selected'
+                        : ''
+                    "
+                    type="button"
+                    (click)="setActiveModuleForm(moduleIndex)"
+                  >
+                    <span class="font-jakarta text-sm">{{ module.code }}</span>
+                    <div class="flex flex-row gap-3 items-center">
+                      <span
+                        class="font-jakarta text-sm"
+                        [ngClass]="
+                          filledPersentage(moduleIndex) < 30 ||
+                          filledPersentage(moduleIndex) == 'incomplete'
+                            ? 'text-dbx-error-500'
+                            : filledPersentage(moduleIndex) < 70 &&
+                              filledPersentage(moduleIndex) > 30
+                            ? 'text-dbx-warning-400'
+                            : 'text-dbx-green-500'
+                        "
+                        >{{
+                          filledPersentage(moduleIndex) == "incomplete"
+                            ? filledPersentage(moduleIndex)
+                            : filledPersentage(moduleIndex) + "%"
+                        }}</span
+                      >
+                      <hero-icon
+                        name="chevron-right"
+                        class="text-dbx-darkblue-200 h-4 w-4"
+                      ></hero-icon>
+                    </div>
+                  </button>
+                </div>
+              </div>
+              <!-- <app-select-module (selectedModule)="selectModule($event)" [activeModule]="_measurementForm.selectedModule" [modules]="_measurementForm.selectedSubFeature?.modules"></app-select-module> -->
+            </div>
+            <div
+              *ngIf="activeModuleFormIndex != -1"
+              class="ml-8 col-start-2 col-end-7 rounded-md flex flex-col items-center"
+            >
+              <div
+                class="w-full flex flex-col p-4 mb-4 rounded-md border-2 border-dbx-blue-100"
+                *ngFor="
+                  let feature of activeModuleForm.controls.features.controls
+                "
+              >
+                <span
+                  class="font-jakarta text-lg font-bold rounded-md bg-dbx-blue-50 text-dbx-blue-800 w-full text-center py-2"
+                  >{{ feature.controls.name.value }}</span
+                >
+                <div
+                  class="grid grid-cols-3 mt-4 px-2 border-dbx-neutral-500 w-full gap-4"
+                >
+                  <div
+                    *ngFor="
+                      let subFeature of feature.controls.subFeatures.controls
+                    "
+                  >
+                    <div
+                      *ngIf="subFeature.controls.inputType.value == 'dropdown'"
+                    >
+                      <app-dropdown
+                        *ngIf="editMode; else dropdownValue"
+                        [label]="subFeature.controls.label.value"
+                        [control]="subFeature.controls.value"
+                        description="ok test"
+                        id="apuType"
+                        [isDisabled]="!editMode"
+                        [dropdowns]="
+                          generateDropdownSelections(
+                            subFeature.controls.selections
+                          )
+                        "
+                        (selectedDropdown)="selectedDropdown($event)"
+                      >
+                      </app-dropdown>
+                      <ng-template #dropdownValue>
+                        <app-form-value
+                          [label]="subFeature.controls.label.value"
+                          [value]="subFeature.controls.value.value"
+                        >
+                        </app-form-value>
+                      </ng-template>
+                    </div>
+                    <div *ngIf="subFeature.controls.inputType.value == 'text'">
+                      <app-input
+                        *ngIf="editMode; else textValue"
+                        description="Contoh description"
+                        [label]="subFeature.controls.label.value"
+                        [control]="subFeature.controls.value"
+                        inputId="inductionDate"
+                        id="inductionDate"
+                        label="Induction Date"
+                        inputType="text"
+                        [isDisabled]="!editMode"
+                      >
+                      </app-input>
+                      <ng-template #textValue>
+                        <app-form-value
+                          [label]="subFeature.controls.label.value"
+                          [value]="subFeature.controls.value.value"
+                        >
+                        </app-form-value>
+                      </ng-template>
+                    </div>
+                    <div
+                      *ngIf="subFeature.controls.inputType.value == 'number'"
+                    >
+                      <app-input
+                        *ngIf="editMode; else numberValue"
+                        [control]="subFeature.controls.value"
+                        inputId="inductionDate"
+                        [tooltip]="
+                          'Min: ' +
+                          subFeature.controls.properties.controls.min.value +
+                          ' & Max: ' +
+                          subFeature.controls.properties.controls.max.value
+                        "
+                        id="inductionDate"
+                        [label]="subFeature.controls.label.value"
+                        inputType="text"
+                        [isDisabled]="!editMode"
+                      >
+                      </app-input>
+                      <ng-template #numberValue>
+                        <app-form-value
+                          [label]="subFeature.controls.label.value"
+                          [value]="subFeature.controls.value.value"
+                        >
+                        </app-form-value>
+                      </ng-template>
+                    </div>
+                    <div
+                      *ngIf="subFeature.controls.inputType.value == 'boolean'"
+                    >
+                      <app-radio-button
+                        [identifier]="subFeature.controls.uniqueId.value"
+                        *ngIf="editMode; else booleanValue"
+                        [control]="subFeature.controls.value"
+                        [label]="subFeature.controls.label.value"
+                        [isDisabled]="!editMode"
+                        (selectedRadio)="selectedRadio($event)"
+                      >
+                      </app-radio-button>
+                      <ng-template #booleanValue>
+                        <app-form-value
+                          [label]="subFeature.controls.label.value"
+                          [value]="subFeature.controls.value.value"
+                        >
+                        </app-form-value>
+                      </ng-template>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="col-start-2 col-end-7flex flex-col items-center justify-center mt-4"
+              >
+                <div
+                  *ngIf="editMode"
+                  class="flex flex-col items-center justify-center"
+                >
+                  <span class="font-jakarta mb-4 text-xs text-dbx-green-500"
+                    >The item will be saved by clicking save or move to another
+                    module</span
+                  >
+                  <app-button
+                    icon="save"
+                    size="medium"
+                    color="success"
+                    (click)="submit()"
+                    >Save</app-button
+                  >
+                </div>
+                <app-button
+                  *ngIf="!editMode"
+                  icon="adjustments"
+                  size="medium"
+                  color="secondary"
+                  (click)="editForm()"
+                  >Edit</app-button
+                >
+              </div>
+            </div>
+          </form>
+        </div>
+        <ng-template #moduleEmpty>
+          <app-no-data [desc]="'Select another Engine Type'"></app-no-data>
+        </ng-template>
+      </div>
+    </app-container>
+  </ng-container>
+</ng-container>

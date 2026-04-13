@@ -1,0 +1,542 @@
+<app-headerbar
+  [title]="'Engine Measurement & Performance Modelling'"
+  [subTitle]="'New Input'"
+  class="fixed w-full mb-16 z-50"
+  bgcolor="bg-white dark:bg-dbx-blue-700 transition-all duration-300"
+  title-color="text-black dark:text-white"
+  subtitle-color="text-black dark:text-dbx-neutral-400"
+>
+  <div class="pr-2">
+    <app-button
+      color="primary"
+      size="medium"
+      icon="plus"
+      [round]="'medium'"
+      (click)="goToMaster()"
+    >
+      Add Engine Type
+    </app-button>
+  </div>
+</app-headerbar>
+
+<app-container>
+  <ng-container *ngrxLet="this.engineTypeState$ | ngrxPush as _engineType">
+    <form [formGroup]="selectMeasurementForm">
+      <div
+        class="grid grid-cols-3 gap-4 border-dbx-blue-100 rounded-md border-2 m-2 p-6 border-dashed"
+      >
+        <app-dropdown
+          [control]="selectMeasurementForm.controls.engineType"
+          label="Engine Type"
+          id="engineType"
+          title="Select Engine Type"
+          [dropdowns]="_engineType.engineTypeSelection"
+        >
+        </app-dropdown>
+        <div
+          [ngClass]="
+            isTemplate
+              ? 'w-full flex h-14 duration-1000 col-start-2 col-end-4'
+              : 'w-[50rem] h-2 opacity-0 absolute -z-10'
+          "
+          [@showHide]="isTemplate ? 'show' : 'hide'"
+        >
+          <app-alert
+            class="w-full"
+            title="You're Going to Edit Template"
+            description="note: if you want to edit specific measurement template click custom"
+            icon="information-circle"
+            color="success"
+          >
+            <app-button color="success" icon="plus" (click)="toggleTemplate()"
+              >custom</app-button
+            ></app-alert
+          >
+        </div>
+
+        <div
+          [ngClass]="
+            !isTemplate
+              ? 'flex z-10 duration-700 flex-row gap-4 w-full col-start-2 col-end-4'
+              : 'col-start-3 flex justify-end col-end-4 opacity-10 absolute w-[48rem] -z-10'
+          "
+          class=""
+        >
+          <!-- <app-radio-button
+              [radios]="engineList"
+              (selectedRadio)="selectedDropdown($event)">
+          </app-radio-button> -->
+          <app-input
+            *ngIf="!isTemplate"
+            class="w-96"
+            [control]="selectMeasurementForm.controls.engineSerialNumber"
+            inputId="engineSerialNumber"
+            id="engineSerialNumber"
+            label="Engine Serial Number"
+            inputType="text"
+          >
+          </app-input>
+          <app-input
+            *ngIf="!isTemplate"
+            class="w-96"
+            [control]="selectMeasurementForm.controls.inductionDate"
+            inputId="inductionDate"
+            id="inductionDate"
+            label="Induction Date"
+            inputType="date"
+          >
+          </app-input>
+          <div *ngIf="!isTemplate" class="flex items-center pt-4 justify-end">
+            <app-button color="primary" icon="plus" (click)="toggleTemplate()"
+              >template</app-button
+            >
+          </div>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+
+  <ng-container *ngrxLet="this.engineTypeState$ | ngrxPush as _engineType">
+    <div class="my-5 mx-2">
+      <ng-container *ngrxLet="this.newInput$ | ngrxPush as _props">
+        <form [formGroup]="measurementFormGroup">
+          <!-- <ng-template #noData>
+            <app-no-data desc="Please choose engine type"> </app-no-data>
+          </ng-template> -->
+          <div
+            class=""
+            [ngClass]="
+              selectMeasurementForm.valid
+                ? 'grid m-2 pt-2 grid-cols-12 duration-500'
+                : 'absolute -z-20 opacity-0'
+            "
+          >
+            <div class="col-start-1 col-end-3 rounded-md bg-dbx-blue-50">
+              <div class="my-4 mx-3">
+                <app-button
+                  (click)="addModule()"
+                  size="full"
+                  color="primary"
+                  icon="plus"
+                >
+                  Add New Module
+                </app-button>
+              </div>
+
+              <div
+                class=""
+                [ngClass]="
+                  measurementFormGroup.controls.modules?.value?.length > 0
+                    ? 'toggle flex flex-col p-2 duration-300 items-center justify-center'
+                    : 'absolute -z-20 opacity-0'
+                "
+              >
+                <div
+                  class="py-1 px-2 w-full rounded-sm"
+                  *ngFor="
+                    let module of measurementFormGroup.controls.modules.value;
+                    let moduleIndex = index
+                  "
+                >
+                  <button
+                    class="flex flex-row justify-between items-center px-4 py-2 border-2 border-dbx-neutral-500 rounded-md w-full"
+                    [ngClass]="
+                      module.code == activeModuleForm?.controls?.code?.value
+                        ? 'selected'
+                        : ''
+                    "
+                    type="button"
+                    (click)="setActiveModuleForm(moduleIndex)"
+                  >
+                    <span class="font-jakarta text-sm">{{
+                      module.code?.length > 15
+                        ? (module.code | slice : 0 : 15) + ".."
+                        : module.code
+                    }}</span>
+                    <div class="flex flex-row gap-3 items-center">
+                      <hero-icon
+                        name="chevron-right"
+                        class="text-dbx-darkblue-200 h-4 w-4"
+                      ></hero-icon>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-start-3 col-end-13">
+              <ng-template #noModuleData>
+                <app-no-data desc="Please choose or add module"> </app-no-data>
+              </ng-template>
+
+              <div
+                *ngIf="activeModuleFormIndex != -1; else noModuleData"
+                class="ml-8 rounded-md flex flex-col items-center"
+              >
+                <div
+                  class="bg-gradient-to-r mb-2 w-full from-dbx-blue-700 via-dbx-blue-600 to-dbx-blue-700 flex justify-center rounded-md items-center"
+                >
+                  <span
+                    class="font-jakarta font-bold text-dbx-neutral-50 text-xl p-2"
+                    >Module</span
+                  >
+                </div>
+                <!-- /Summary of Module -->
+                <div
+                  class="flex flex-row bg-white w-full justify-between pt-6 pb-10 px-10 mb-4 rounded-lg border border-dbx-neutral-500 shadow-lg"
+                >
+                  <div
+                    class="flex flex-row w-full items-center gap-4 justify-between"
+                  >
+                    <div class="w-full">
+                      <app-input
+                        [style]="'text-transform:uppercase'"
+                        [control]="activeModuleForm.controls.code"
+                        label="Module Code"
+                      ></app-input>
+                    </div>
+                    <div class="w-full">
+                      <app-input
+                        [style]="'text-transform:uppercase'"
+                        [control]="activeModuleForm.controls.name"
+                        label="Module Name"
+                      ></app-input>
+                    </div>
+                  </div>
+                  <div class="flex ml-4 justify-end items-end">
+                    <!-- <app-button
+                      (click)="removeModule(activeModuleFormIndex)"
+                      color="secondary"
+                      icon="trash"
+                      size="full"
+                      >Delete Module</app-button
+                    > -->
+                    <button
+                      class="flex items-center justify-center bg-dbx-error-700 border-[1px] border-dbx-error-700 hover:bg-dbx-error-800 rounded-sm backdrop: text-dbx-neutral-50 px-2 py-2"
+                      (click)="removeModule(activeModuleFormIndex)"
+                    >
+                      <hero-icon
+                        class="w-6 h-6 text-dbx-neutral-50"
+                        name="trash"
+                      >
+                      </hero-icon>
+                    </button>
+                  </div>
+                </div>
+                <!-- /Summary of Module -->
+
+                <div
+                  *ngIf="
+                    activeModuleForm.controls.features.controls.length > 0;
+                    else noSubFeatures
+                  "
+                >
+                  <div
+                    class="bg-gradient-to-r mb-2 from-dbx-blue-700 via-dbx-blue-600 to-dbx-blue-700 flex justify-center rounded-md items-center"
+                  >
+                    <span
+                      class="font-jakarta font-bold text-dbx-neutral-50 text-xl p-2"
+                      >Features</span
+                    >
+                  </div>
+                  <div
+                    class="w-full flex flex-col p-4 mb-4 rounded-md border-[1px] border-dbx-neutral-400 bg-dbx-neutral-200"
+                    *ngFor="
+                      let feature of activeModuleForm.controls.features
+                        .controls;
+                      let featureIndex = index
+                    "
+                  >
+                    <div
+                      class="bg-white flex flex-col pt-8 pb-8 px-10 rounded-lg border border-dbx-neutral-500 shadow-lg"
+                    >
+                      <div class="flex flex-row w-full gap-2 pb-2 items-start">
+                        <div class="w-1/3 flex flex-row pt-4 gap-8">
+                          <div
+                            class="flex flex-col gap-1"
+                            *ngFor="
+                              let featureSelection of featureSourceSelections;
+                              let featureSelectionIndex = index
+                            "
+                          >
+                            <div class="flex flex-row">
+                              <div class="flex items-center h-5">
+                                <input
+                                  [id]="
+                                    'featureHelper-' + featureSelectionIndex
+                                  "
+                                  name="featureSelection"
+                                  aria-describedby="helper-radio-text"
+                                  type="radio"
+                                  [value]="featureSelection.id"
+                                  (change)="
+                                    featureSelectionOnChange(
+                                      featureSelection,
+                                      featureIndex
+                                    )
+                                  "
+                                  [ariaChecked]="
+                                    featureSelection.id ==
+                                    searchFeatureSelected[featureIndex].id
+                                  "
+                                  class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 focus:ring-2"
+                                />
+                              </div>
+                              <div class="ml-2 text-sm">
+                                <label
+                                  for="helper-radio"
+                                  class="font-semibold font-jakarta text-gray-900"
+                                  >{{ featureSelection.id | titlecase }}</label
+                                >
+                              </div>
+                            </div>
+                            <p
+                              id="helper-radio-text"
+                              class="text-xs font-thin font-jakarta text-gray-500"
+                            >
+                              {{ featureSelection.name }}
+                            </p>
+                          </div>
+                        </div>
+                        <div
+                          class="w-full"
+                          *ngIf="
+                            searchFeatureSelected[featureIndex].id != 'new'
+                          "
+                        >
+                          <app-input
+                            [control]="
+                              searchFeatureSource.controls.searchFeature
+                            "
+                            (focusEmitted)="setFeatureIndex(featureIndex)"
+                            placeholder="Search Feature from Existing"
+                          ></app-input>
+                        </div>
+                      </div>
+                      <div
+                        [ngClass]="
+                          searchFeatureSelected[featureIndex].id != 'new' &&
+                          (loadedFeature[featureIndex]?.length > 0 ||
+                            (searchUsed[featureIndex] &&
+                              loadedFeature[featureIndex]?.length == 0))
+                            ? 'pt-6 pb-2'
+                            : ''
+                        "
+                        *ngIf="searchFeatureSelected[featureIndex].id != 'new'"
+                      >
+                        <span
+                          *ngIf="loadedFeature[featureIndex]?.length > 0"
+                          class="mt-4 mb-2 font-jakarta text-slate-800"
+                          >Found Result(s)</span
+                        >
+                        <span
+                          *ngIf="
+                            searchUsed[featureIndex] &&
+                            loadedFeature[featureIndex]?.length == 0
+                          "
+                          class="mt-2 pb-4 py-6 mb-2 font-jakarta text-slate-800"
+                          >No result found</span
+                        >
+                        <div
+                          class="grid grid-cols-5 gap-1 overflow-y-scroll max-h-36"
+                        >
+                          <div
+                            *ngFor="let feature of loadedFeature[featureIndex]"
+                            class="hover:cursor-pointer mt-2"
+                          >
+                            <app-chip
+                              (click)="selectFeature(feature, featureIndex)"
+                              [text]="feature.engineType + '-' + feature.name"
+                            ></app-chip>
+                          </div>
+                        </div>
+                      </div>
+                      <hr class="mt-3 mb-3" />
+                      <div class="flex pt-1 flex-row w-full justify-between">
+                        <div class="w-full">
+                          <app-input
+                            [style]="'text-transform:uppercase'"
+                            [control]="feature.controls.name"
+                            label="Feature Name"
+                          ></app-input>
+                        </div>
+
+                        <div class="ml-4 flex justify-end items-end">
+                          <!-- <app-button
+                            (click)="removeFeature(featureIndex)"
+                            color="secondary"
+                            icon="trash"
+                            size="full"
+                            >Delete Feature</app-button
+                          > -->
+                          <button
+                            class="flex items-center justify-center bg-dbx-error-700 border-[1px] border-dbx-error-700 hover:bg-dbx-error-800 rounded-sm backdrop: text-dbx-neutral-50 px-2 py-2"
+                            (click)="removeFeature(featureIndex)"
+                          >
+                            <hero-icon
+                              class="w-6 h-6 text-dbx-neutral-50"
+                              name="trash"
+                            >
+                            </hero-icon>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- <div class="font-jakarta text-lg font-bold rounded-md bg-dbx-blue-50  text-dbx-blue-800 w-full text-center py-2">{{ feature.controls.name.value }}</div> -->
+                    <div
+                      class="grid grid-cols-3 mt-4 border-dbx-neutral-500 w-full gap-4"
+                    >
+                      <div
+                        *ngFor="
+                          let subFeature of feature.controls.subFeatures
+                            .controls;
+                          let subFeatureIndex = index
+                        "
+                      >
+                        <app-form-dropdown
+                          *ngIf="
+                            subFeature.controls.inputType.value == 'dropdown'
+                          "
+                          [subFeatureForm]="subFeature"
+                          [index]="subFeatureIndex"
+                        >
+                          <app-button
+                            (click)="
+                              removeSubFeature(featureIndex, subFeatureIndex)
+                            "
+                            color="error"
+                            size="small"
+                            icon="trash"
+                            >Delete</app-button
+                          >
+                        </app-form-dropdown>
+                        <app-form-boolean
+                          *ngIf="
+                            subFeature.controls.inputType.value == 'boolean'
+                          "
+                          [subFeatureForm]="subFeature"
+                          [index]="subFeatureIndex"
+                        >
+                          <app-button
+                            (click)="
+                              removeSubFeature(featureIndex, subFeatureIndex)
+                            "
+                            color="error"
+                            size="small"
+                            icon="trash"
+                            >Delete</app-button
+                          >
+                        </app-form-boolean>
+                        <app-form-number
+                          *ngIf="
+                            subFeature.controls.inputType.value == 'number'
+                          "
+                          [subFeatureForm]="subFeature"
+                          [index]="subFeatureIndex"
+                        >
+                          <app-button
+                            (click)="
+                              removeSubFeature(featureIndex, subFeatureIndex)
+                            "
+                            color="error"
+                            size="small"
+                            icon="trash"
+                            >Delete</app-button
+                          >
+                        </app-form-number>
+                      </div>
+                      <div
+                        class="h-full bg-dbx-blue-500 p-6 rounded-lg border shadow-lg"
+                      >
+                        <div
+                          class="flex flex-col h-full gap-4 items-center justify-between"
+                        >
+                          <div
+                            class="flex flex-col pt-2 border-b-[1px] pb-2 border-dbx-neutral-600 gap-2 items-center"
+                          >
+                            <span
+                              class="font-bold text-white font-jakarta text-2xl"
+                              >Add New Sub Feature</span
+                            >
+                            <span
+                              class="font-jakarta pt-2 text-dbx-neutral-600 text-sm text-center font-thin"
+                              >Please select Form Type for New Sub Feature</span
+                            >
+                          </div>
+                          <div class="grid grid-cols-2 pb-1 gap-6">
+                            <div
+                              *ngFor="let source of sources"
+                              class="cursor-pointer bg-dbx-green-500 px-3 py-4 items-center justify-center flex flex-row gap-1 transition-all duration-500 hover:bg-dbx-green-400 rounded-md"
+                              (click)="addSubFeature(source, featureIndex)"
+                            >
+                              <hero-icon
+                                [name]="source.icon"
+                                class="h-6 w-6 text-white"
+                              ></hero-icon>
+                              <div class="flex items-center justify-center">
+                                <span
+                                  class="font-jakarta pt-[2px] text-white"
+                                  >{{ source.type | uppercase }}</span
+                                >
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <ng-template #noSubFeatures>
+                  <app-no-data desc="No Sub Feature Data">
+                    <app-button
+                      (click)="addFeature()"
+                      size="large"
+                      icon="plus"
+                      color="primary"
+                      >Add Sub Feature</app-button
+                    >
+                  </app-no-data>
+                </ng-template>
+
+                <div
+                  class="flex flex-row gap-4 mt-3 justify-between"
+                  *ngIf="activeModuleForm.controls.features.controls.length > 0"
+                >
+                  <app-button
+                    (click)="addFeature()"
+                    color="secondary"
+                    icon="plus"
+                    size="large"
+                    >Add New Feature</app-button
+                  >
+                  <app-button
+                    (click)="saveAllFeature()"
+                    color="primary"
+                    icon="check"
+                    size="large"
+                    >Save All Features</app-button
+                  >
+                </div>
+              </div>
+
+              <div
+                class="inline-grid md:grid-cols-3 gap-4 sm:grid-cols-2 xs:grid-cols-1 w-full h-50"
+                droppable
+                [dropScope]="'sources'"
+                (onDrop)="this.onInsertItem($event)"
+              >
+                <div
+                  *ngFor="
+                    let destination of _props?.subFeatures;
+                    let indexDest = index
+                  "
+                ></div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </ng-container>
+    </div>
+  </ng-container>
+</app-container>

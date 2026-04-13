@@ -1,0 +1,43 @@
+<app-headerbar
+  [title]="'Engine Measurement & Performance Modelling'"
+  [subTitle]="'Feature'"
+  class="fixed w-full mb-16 z-50"
+  bgcolor="bg-white dark:bg-dbx-blue-700 transition-all duration-300"
+  title-color="text-black dark:text-white"
+  subtitle-color="text-black dark:text-dbx-neutral-400"
+>
+  <!-- Start of Add Feature Button -->
+  <app-button
+    size="medium"
+    round="medium"
+    color="success"
+    icon="plus"
+    (click)="addFeature()"
+  >
+    Add Feature 
+  </app-button>
+  <!-- End of Add Feature Button -->
+</app-headerbar>
+
+<app-container>
+  <ng-container *ngrxLet="this.engineTypeState$ | ngrxPush as _engineType">
+    <div class="bg-dbx-neutral-50 rounded-md py-4 mt-2">
+      <div class="w-full">
+        <app-tabulator
+          (globalSearchChange)="searchReport($event)"
+          [tableData]="dataTable"
+          [columnConfig]="this.columns"
+          [tableOptions]="this.options"
+        ></app-tabulator>
+      </div>
+    </div>
+  </ng-container>
+</app-container>
+
+<!-- <app-add-engine-type-modal
+  (refetchData)="postAddEngineType()"
+></app-add-engine-type-modal>
+<app-edit-engine-type-modal
+  (refetchData)="updateEngineType()"
+  [selectedMeasurementForm]="selectedMeasurementForm"
+></app-edit-engine-type-modal> -->

@@ -1,0 +1,36 @@
+<div class="bg-white h-full rounded-lg border border-dbx-neutral-500 shadow-lg">
+
+  <div class="flex flex-row p-4 justify-between items-center border-b-[1px] border-dbx-neutral-500 mb-2">
+    <div class="flex text-center items-center text-bases font-jakarta">
+      #{{ index+1 }}. {{ isEditMode ? 'Edit Mode' : 'Preview' }} of {{ formGroup.controls.inputType.value | uppercase }}
+    </div>
+    <ng-content></ng-content>
+  </div>
+
+
+  <div class="h-auto px-6 pb-10 pt-4 flex flex-col justify-between">
+
+    <form [formGroup]="formGroup">
+      <app-input
+        [style]="'text-transform:uppercase'"
+        label="Form Label"
+        placeholder="Type Form Label Here"
+        [control]="formGroup.controls.label"
+      ></app-input>
+      
+    </form>
+    <div class="mt-2">
+      <label class="font-jakarta text-sm">Dropdown Options</label>
+      <tag-input 
+        [identifyBy]="'id'" 
+        [displayBy]="'name'" 
+        [ngModel]="selections"
+        (ngModelChange)="onTagEdited($event)"
+        (onTagEdited)="onTagEdited($event)"
+        [theme]="'minimal'"
+        class="border-t-[1px] mt-1 border-spacing-2 border-dbx-neutral-600"
+      ></tag-input>
+    </div>
+  </div>
+
+</div>

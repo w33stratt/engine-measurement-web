@@ -1,0 +1,72 @@
+<app-modal
+  (modaltoClose)="resetForm()"
+  size="4xl"
+  title="Add Engine Type"
+  idSelector="addEngineType"
+>
+  <ng-container *ngrxLet="this.engineTypeState$ | ngrxPush as _engineType">
+    <app-stepper [buttonEnable]="false">
+      <app-stepper-content
+        icon="briefcase"
+        title="Add Engine Type"
+        desc="from Existing"
+        id="stepOne"
+      >
+        <div class="flex flex-col gap gap-4">
+          <app-dropdown
+            [control]="formGroupExisting.controls.origin"
+            label="Origin Engine Type"
+            id="name"
+            title="Select Engine Type"
+            [dropdowns]="_engineType.engineTypeSelection"
+            (selectedDropdown)="selectedDropdown($event)"
+          >
+          </app-dropdown>
+
+          <app-input
+            [control]="formGroupExisting.controls.destination"
+            label="New Engine Type"
+          ></app-input>
+        </div>
+        <div class="flex place-items-center justify-end mt-4">
+          <button
+            [disabled]="formGroupExisting.invalid"
+            (click)="submitEngineTypeExisting()"
+            class="disabled:bg-dbx-neutral-600 cursor-pointer bg-dbx-green-600 hover:bg-dbx-green-500 text-white font-bold py-2 px-3 rounded-md text-center mt-5"
+            data-modal-dismiss="addEngineType"
+            data-modal-toggle="addEngineType"
+            data-modal-target="addEngineType"
+          >
+            Submit
+          </button>
+        </div>
+      </app-stepper-content>
+      <app-stepper-content
+        id="stepTwo"
+        icon="briefcase"
+        title="Add Engine Type"
+        desc="From Scratch"
+      >
+        <!-- Start of Form -->
+        <app-input
+          [control]="formGroupExisting.controls.destination"
+          inputId="name"
+          id="name"
+          label="Engine Type"
+        ></app-input>
+
+        <div class="flex place-items-center justify-end mt-4">
+          <button
+            (click)="submitEngineType()"
+            class="disabled:bg-dbx-neutral-600 cursor-pointer bg-dbx-green-600 hover:bg-dbx-green-500 text-white font-bold py-2 px-3 rounded-md text-center mt-5"
+            data-modal-dismiss="addEngineType"
+            data-modal-toggle="addEngineType"
+            data-modal-target="addEngineType"
+          >
+            Submit
+          </button>
+        </div>
+      </app-stepper-content>
+    </app-stepper>
+  </ng-container>
+</app-modal>

@@ -1,0 +1,17 @@
+
+<div class="flex flex-col gap-1">
+
+  <span class="font-jakarta text-sm text-dbx-neutral-900 font-semibold">
+      {{ label }}
+  </span>
+  <span>
+    <div *ngIf="value; else emptyValue" class="text-dbx-green-400 font-jakarta text-sm font-semibold">
+      {{ value }}
+    </div>
+    <ng-template #emptyValue>
+      <div class="text-dbx-neutral-700 text-sm italic">
+        No Value
+      </div>
+    </ng-template>
+  </span>
+</div>

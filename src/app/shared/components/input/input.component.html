@@ -1,0 +1,53 @@
+<div class="form-control">
+  <div class="flex flex-row items-center justify-between">
+    <div class="flex flex-row items-center">
+      <label
+        [for]="inputId"
+        class="font-jakarta flex items-center text-sm text-center"
+        >{{ label }}
+        <span class="ml-2 text-xs font-light" *ngIf="description"
+          >( Desc. : {{ description }} )</span
+        >
+        <div class="hovertext flex items-center" [attr.data-hover]="tooltip">
+          <hero-icon
+            *ngIf="tooltip"
+            name="exclamation-circle"
+            class="h-4 w-4 cursor-pointer flex text-right fill-dbx-blue-500 text-white"
+          ></hero-icon>
+        </div>
+      </label>
+    </div>
+    <div class="h-4" *ngIf="control.invalid && control.pristine" ></div>
+    <hero-icon
+      *ngIf="control.invalid && control.dirty && control.touched"
+      name="x-circle"
+      class="h-4 w-4 cursor-pointer fill-dbx-error-600 text-white"
+    ></hero-icon>
+    <hero-icon
+      *ngIf="control.valid"
+      name="check-circle"
+      class="h-4 w-4 cursor-pointer fill-dbx-green-500 text-white"
+    ></hero-icon>
+  </div>
+  <input
+    oninput="inputType = 'text'?this.value = this.value.toUpperCase(): this.value"
+    [formControl]="control"
+    [type]="inputType"
+    [id]="inputId"
+    [class.invalid]="control.invalid && control.dirty && control.touched"
+    class="bg-gray-100 border disabled:bg-dbx-neutral-600 border-gray-300 text-gray-900 text-sm rounded-sm focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+    [placeholder]="placeholder"
+    [style]="style"
+    type="text"
+    (ngModelChange)="emitValue($event)"
+    (focus)="emitFocus($event)"
+  />
+  <ng-container *ngIf="control.invalid && control.dirty && control.touched">
+    <div
+      *ngFor="let err of control.errors | keyvalue"
+      class="text-xs font-jakarta text-dbx-error-700"
+    >
+      {{ errorMessage[err.key] }}
+    </div>
+  </ng-container>
+</div>
